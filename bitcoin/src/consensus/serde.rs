@@ -18,7 +18,7 @@ use serde::ser::SerializeSeq;
 use serde::{Deserializer, Serializer};
 
 use super::{Decodable, Encodable, ParseError};
-use crate::consensus::{DecodeError, IterReader};
+use crate::consensus::{DecoderError, IterReader};
 
 /// Hex-encoding strategy
 pub struct Hex<Case = hex::Lower>(PhantomData<Case>)
@@ -105,7 +105,7 @@ pub mod hex {
 
     /// Error returned when a hex string contains invalid characters.
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub struct DecodeError(hex::InvalidCharError);
+    pub struct DecoderError(hex::InvalidCharError);
 
     /// Hex decoder state.
     pub struct Decoder<'a>(hex::HexSliceToBytesIter<'a>);
@@ -120,16 +120,16 @@ pub mod hex {
     }
 
     impl Iterator for Decoder<'_> {
-        type Item = Result<u8, DecodeError>;
+        type Item = Result<u8, DecoderError>;
 
         fn next(&mut self) -> Option<Self::Item> {
-            self.0.next().map(|result| result.map_err(DecodeError))
+            self.0.next().map(|result| result.map_err(DecoderError))
         }
     }
 
     impl<'a, C: Case> super::ByteDecoder<'a> for super::Hex<C> {
         type InitError = DecodeInitError;
-        type DecodeError = DecodeError;
+        type DecodeError = DecoderError;
         type Decoder = Decoder<'a>;
 
         fn from_str(s: &'a str) -> Result<Self::Decoder, Self::InitError> { Decoder::new(s) }
@@ -141,7 +141,7 @@ pub mod hex {
         }
     }
 
-    impl super::IntoDeError for DecodeError {
+    impl super::IntoDeError for DecoderError {
         fn into_de_error<E: serde::de::Error>(self) -> E {
             use serde::de::Unexpected;
 
@@ -382,7 +382,7 @@ fn consensus_error_into_serde<E: serde::de::Error>(error: ParseError) -> E {
     }
 }
 
-impl<E> DecodeError<E>
+impl<E> DecoderError<E>
 where
     E: serde::de::Error,
 {
@@ -395,7 +395,7 @@ where
     }
 }
 
-impl<E> IntoDeError for DecodeError<E>
+impl<E> IntoDeError for DecoderError<E>
 where
     E: IntoDeError,
 {
@@ -498,7 +498,7 @@ impl<'de, T: Decodable> Visitor<'de> for BinVisitor<T> {
     }
 
     fn visit_seq<S: SeqAccess<'de>>(self, s: S) -> Result<T, S::Error> {
-        IterReader::new(SeqIterator(s, Default::default())).decode().map_err(DecodeError::unify)
+        IterReader::new(SeqIterator(s, Default::default())).decode().map_err(DecoderError::unify)
     }
 }
 

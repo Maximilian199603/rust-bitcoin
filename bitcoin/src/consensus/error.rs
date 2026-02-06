@@ -53,7 +53,7 @@ impl From<ParseError> for DeserializeError {
 /// This is the same as a `DeserializeError` with an additional variant to return any error yielded
 /// by the inner bytes iterator.
 #[derive(Debug)]
-pub enum DecodeError<E> {
+pub enum DecoderError<E> {
     /// Invalid consensus encoding.
     Parse(ParseError),
     /// Data unconsumed error.
@@ -62,11 +62,11 @@ pub enum DecodeError<E> {
     Other(E), // Yielded by the inner iterator.
 }
 
-impl<E> From<Infallible> for DecodeError<E> {
+impl<E> From<Infallible> for DecoderError<E> {
     fn from(never: Infallible) -> Self { match never {} }
 }
 
-impl<E: fmt::Debug> fmt::Display for DecodeError<E> {
+impl<E: fmt::Debug> fmt::Display for DecoderError<E> {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             Self::Parse(ref e) => write_err!(f, "error parsing encoded object"; e),
@@ -77,7 +77,7 @@ impl<E: fmt::Debug> fmt::Display for DecodeError<E> {
 }
 
 #[cfg(feature = "std")]
-impl<E: fmt::Debug + std::error::Error + 'static> std::error::Error for DecodeError<E> {
+impl<E: fmt::Debug + std::error::Error + 'static> std::error::Error for DecoderError<E> {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Parse(ref e) => Some(e),
@@ -210,7 +210,7 @@ pub enum FromHexError {
     /// Purported hex string had odd length.
     OddLengthString(OddLengthStringError),
     /// Decoding error.
-    Decode(DecodeError<InvalidCharError>),
+    Decode(DecoderError<InvalidCharError>),
 }
 
 impl fmt::Display for FromHexError {

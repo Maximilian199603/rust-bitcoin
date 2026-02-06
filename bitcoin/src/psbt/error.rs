@@ -97,7 +97,7 @@ pub enum Error {
     /// Parsing error indicating invalid xonly public keys
     InvalidXOnlyPublicKey,
     /// Parsing error indicating invalid ECDSA signatures
-    InvalidEcdsaSignature(ecdsa::DecodeError),
+    InvalidEcdsaSignature(ecdsa::DecoderError),
     /// Parsing error indicating invalid Taproot signatures
     InvalidTaprootSignature(taproot::SigFromSliceError),
     /// Parsing error indicating invalid control block

@@ -40,11 +40,11 @@ impl Signature {
     }
 
     /// Deserializes from slice following the standardness rules for [`EcdsaSighashType`].
-    pub fn from_slice(sl: &[u8]) -> Result<Self, DecodeError> {
-        let (sighash_type, sig) = sl.split_last().ok_or(DecodeError::EmptySignature)?;
+    pub fn from_slice(sl: &[u8]) -> Result<Self, DecoderError> {
+        let (sighash_type, sig) = sl.split_last().ok_or(DecoderError::EmptySignature)?;
         let sighash_type = EcdsaSighashType::from_standard(*sighash_type as u32)?;
         let signature =
-            secp256k1::ecdsa::Signature::from_der(sig).map_err(DecodeError::Secp256k1)?;
+            secp256k1::ecdsa::Signature::from_der(sig).map_err(DecoderError::Secp256k1)?;
         Ok(Self { signature, sighash_type })
     }
 
@@ -121,7 +121,7 @@ impl SerializedSignature {
     ///
     /// In other words this deserializes the `SerializedSignature`.
     #[inline]
-    pub fn to_signature(self) -> Result<Signature, DecodeError> { Signature::from_slice(&self) }
+    pub fn to_signature(self) -> Result<Signature, DecoderError> { Signature::from_slice(&self) }
 
     /// Returns the length of the serialized signature data.
     #[inline]
@@ -235,7 +235,7 @@ impl<'a> IntoIterator for &'a SerializedSignature {
 /// Error encountered while parsing an ECDSA signature from a byte slice.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
-pub enum DecodeError {
+pub enum DecoderError {
     /// Non-standard sighash type.
     SighashType(NonStandardSighashTypeError),
     /// Signature was empty.
@@ -244,11 +244,11 @@ pub enum DecodeError {
     Secp256k1(secp256k1::Error),
 }
 
-impl From<Infallible> for DecodeError {
+impl From<Infallible> for DecoderError {
     fn from(never: Infallible) -> Self { match never {} }
 }
 
-impl fmt::Display for DecodeError {
+impl fmt::Display for DecoderError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             Self::SighashType(ref e) => write_err!(f, "non-standard signature hash type"; e),
@@ -259,7 +259,7 @@ impl fmt::Display for DecodeError {
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for DecodeError {
+impl std::error::Error for DecoderError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Secp256k1(ref e) => Some(e),
@@ -269,11 +269,11 @@ impl std::error::Error for DecodeError {
     }
 }
 
-impl From<secp256k1::Error> for DecodeError {
+impl From<secp256k1::Error> for DecoderError {
     fn from(e: secp256k1::Error) -> Self { Self::Secp256k1(e) }
 }
 
-impl From<NonStandardSighashTypeError> for DecodeError {
+impl From<NonStandardSighashTypeError> for DecoderError {
     fn from(e: NonStandardSighashTypeError) -> Self { Self::SighashType(e) }
 }
 
@@ -284,7 +284,7 @@ pub enum ParseSignatureError {
     /// Hex string decoding error.
     Hex(hex::HexToBytesError),
     /// Signature byte slice decoding error.
-    Decode(DecodeError),
+    Decode(DecoderError),
 }
 
 impl From<Infallible> for ParseSignatureError {
@@ -314,8 +314,8 @@ impl From<hex::HexToBytesError> for ParseSignatureError {
     fn from(e: hex::HexToBytesError) -> Self { Self::Hex(e) }
 }
 
-impl From<DecodeError> for ParseSignatureError {
-    fn from(e: DecodeError) -> Self { Self::Decode(e) }
+impl From<DecoderError> for ParseSignatureError {
+    fn from(e: DecoderError) -> Self { Self::Decode(e) }
 }
 
 #[cfg(feature = "arbitrary")]

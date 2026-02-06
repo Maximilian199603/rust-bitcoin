@@ -5,7 +5,7 @@ use internals::slice::SliceExt;
 pub use privacy_boundary::TaprootMerkleBranch;
 
 use super::{
-    DecodeError, InvalidMerkleBranchSizeError, InvalidMerkleTreeDepthError, TapNodeHash,
+    DecoderError, InvalidMerkleBranchSizeError, InvalidMerkleTreeDepthError, TapNodeHash,
     TaprootMerkleBranchBuf, TAPROOT_CONTROL_MAX_NODE_COUNT, TAPROOT_CONTROL_NODE_SIZE,
 };
 
@@ -81,7 +81,7 @@ impl TaprootMerkleBranch {
     ///
     /// Note that "decoding" is quite trivial: it only performs appropriate bound checks and casts
     /// the reference.
-    pub fn decode(bytes: &[u8]) -> Result<&Self, DecodeError> {
+    pub fn decode(bytes: &[u8]) -> Result<&Self, DecoderError> {
         let (nodes, remainder) = bytes.bitcoin_as_chunks();
         if remainder.is_empty() {
             Self::decode_exact(nodes).map_err(Into::into)

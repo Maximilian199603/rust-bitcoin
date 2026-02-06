@@ -226,9 +226,9 @@ impl Deserialize for ecdsa::Signature {
         // 0x05, the sighash message would have the last field as 0x05u32 while, the verification
         // would check the signature assuming sighash_u32 as `0x01`.
         Self::from_slice(bytes).map_err(|e| match e {
-            ecdsa::DecodeError::EmptySignature => Error::InvalidEcdsaSignature(e),
-            ecdsa::DecodeError::SighashType(err) => Error::NonStandardSighashType(err.0),
-            ecdsa::DecodeError::Secp256k1(..) => Error::InvalidEcdsaSignature(e),
+            ecdsa::DecoderError::EmptySignature => Error::InvalidEcdsaSignature(e),
+            ecdsa::DecoderError::SighashType(err) => Error::NonStandardSighashType(err.0),
+            ecdsa::DecoderError::Secp256k1(..) => Error::InvalidEcdsaSignature(e),
         })
     }
 }

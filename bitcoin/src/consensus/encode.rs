@@ -1130,13 +1130,13 @@ mod tests {
 
     #[test]
     fn deserialize_tx_hex_too_many_bytes() {
-        use crate::consensus::DecodeError;
+        use crate::consensus::DecoderError;
 
         let mut hex = include_str!("../../tests/data/previous_tx_0_hex").to_string(); // An arbitrary transaction.
         hex.push_str("abcdef");
         assert!(matches!(
             deserialize_hex::<Transaction>(&hex).unwrap_err(),
-            FromHexError::Decode(DecodeError::Unconsumed)
+            FromHexError::Decode(DecoderError::Unconsumed)
         ));
     }
 
